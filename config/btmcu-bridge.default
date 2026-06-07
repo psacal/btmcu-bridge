@@ -1,0 +1,9 @@
+# /etc/default/btmcu-bridge
+# Configuration file sourced by the systemd service.
+#
+# Device paths — leave empty for auto-detection.
+BTM_EVT_DEVICE=""
+BTM_PRESS_DEVICE=""
+
+# Extra arguments passed to btmcu-bridge.
+BTM_EXTRA_ARGS=""

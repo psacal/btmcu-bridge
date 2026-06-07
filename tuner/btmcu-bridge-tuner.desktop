@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=btmcu-bridge 笔/键盘调试
+Comment=BT-MCU Stylus/Keyboard Bridge Tuner
+Exec=btmcu-bridge-tune
+Type=Application
+Categories=Settings;HardwareSettings;
+Terminal=false

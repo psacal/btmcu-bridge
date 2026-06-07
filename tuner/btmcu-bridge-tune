@@ -1,0 +1,17 @@
+#!/bin/bash
+# btmcu-bridge-tune — launcher for the GTK4 tuner GUI
+#
+# Searches for tune.py alongside this script or in the installed path.
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+TUNABLE_PY="$SCRIPT_DIR/tune.py"
+INSTALLED_PY="/usr/local/lib/gaokun-btmcu-bridge-tuner/tune.py"
+
+if [ -f "$TUNABLE_PY" ]; then
+    exec python3 "$TUNABLE_PY" "$@"
+elif [ -f "$INSTALLED_PY" ]; then
+    exec python3 "$INSTALLED_PY" "$@"
+else
+    echo "Error: tune.py not found." >&2
+    exit 1
+fi

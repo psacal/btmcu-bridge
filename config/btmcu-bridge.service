@@ -1,0 +1,21 @@
+[Unit]
+Description=BT-MCU Stylus/Keyboard Bridge
+Documentation=https://github.com/psacal/btmcu-bridge
+After=multi-user.target
+
+[Service]
+Type=simple
+EnvironmentFile=-/etc/default/btmcu-bridge
+ExecStartPre=/sbin/modprobe uinput
+ExecStart=/usr/bin/btmcu-bridge \
+    ${BTM_EVT_DEVICE:+--evt-device ${BTM_EVT_DEVICE}} \
+    ${BTM_PRESS_DEVICE:+--press-device ${BTM_PRESS_DEVICE}} \
+    ${BTM_EXTRA_ARGS}
+ExecStop=/bin/sh -c 'echo stopped > /run/btmcu-bridge/status 2>/dev/null || true'
+Restart=always
+RestartSec=10
+RuntimeDirectory=btmcu-bridge
+RuntimeDirectoryMode=0755
+
+[Install]
+WantedBy=multi-user.target
