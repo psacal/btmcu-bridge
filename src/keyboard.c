@@ -7,17 +7,17 @@
  *
  * ── Confirmed (reverse-engineered) ──────────────────────────────────
  *
- *   Keyboard battery:
- *     Send: Report=0x05, Target=0x38, Cmd=0x08
- *     Recv: 15-field response, selector 0 = percentage (byte[8])
- *           selectors 1-14 = uint16 LE pairs (bytes[9]..[36])
+ *   Keyboard battery (Ghidra: GetKbdBattery_impl @ FUN_180009bd0):
+ *     Send: Report=0x05, Target=0x38, Cmd=0x0C
+ *     Recv: 15-field response, selector 0 = 2-byte BE percentage
+ *           selectors 1-14 = uint16 BE pairs
  *
- *   Pen battery:
- *     Send: Report=0x07, Target=0x08, Cmd=0x08
+ *   Pen battery (Ghidra: GetPenBattery):
+ *     Send: Report=0x07, Target=0x08, Cmd=0x0B
  *     Recv: 1 byte ≤ 0x64 = battery percentage
  *
- *   Firmware:
- *     Send: Report=0x05, Target=0x02, Cmd=0x03
+ *   Firmware (Ghidra: QueryFirmwareInfo_internal @ FUN_18000a6a0):
+ *     Send: Report=0x05, Target=0x02, Cmd=0x01
  *     Recv: 50ms delay, then response
  *
  * ── Detach detection (Report 0x09) — 2026-06-05 Ghidra confirmed ──────
@@ -94,8 +94,10 @@ static void parse_kbd_battery(kb_battery_t *batt,
         batt->raw_len = copy;
     }
 
-    /* ---- selector 0: single byte percentage ---- */
-    if (data_len >= 1)
+    /* ---- selector 0: 2-byte BE percentage (Ghidra: (response[1]<<8)|response[0]) ---- */
+    if (data_len >= 2)
+        batt->percentage = (uint16_t)(((uint16_t)data[1] << 8) | data[0]);
+    else if (data_len >= 1)
         batt->percentage = data[0];
 
     /* ---- selectors 1-14: uint16 LE pairs ---- */
@@ -134,7 +136,7 @@ int keyboard_query_battery(keyboard_engine_t *eng,
 
     uint8_t tx[8];
     keyboard_build_packet(tx, KB_REPORT_ID_CMD,
-                          KB_TARGET_ID_KBD_BATTERY, KB_CMD_BATTERY);
+                          KB_TARGET_ID_KBD_BATTERY, KB_CMD_KBD_BATTERY);
 
     if (transport_write(transport, tx, 8) < 0) {
         fprintf(stderr, "keyboard: battery query send failed\n");
@@ -180,7 +182,7 @@ int keyboard_query_pen_battery(struct transport_ctx *transport)
 
     uint8_t tx[8];
     keyboard_build_packet(tx, KB_REPORT_ID_PEN,
-                          KB_TARGET_ID_PEN_BATTERY, KB_CMD_BATTERY);
+                          KB_TARGET_ID_PEN_BATTERY, KB_CMD_PEN_BATTERY);
 
     if (transport_write(transport, tx, 8) < 0) {
         fprintf(stderr, "keyboard: pen battery query send failed\n");

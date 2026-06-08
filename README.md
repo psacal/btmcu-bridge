@@ -107,14 +107,20 @@ src/
 |------|------|------|
 | transport | ✅ 完成 | hidraw open/read/write + 设备发现 |
 | pen | ✅ 完成 | 100% EGoTouchRev 协议移植 |
-| keyboard | 🔶 骨架 | 等待逆向 worker 补充字节级解析 |
+| keyboard | 🔶 协议已知，通信调试中 | Ghidra 反编译完成（Cmd/Target/Report 已确认），hidraw 通信待调通 |
 | uinput_sink | ✅ 完成 | 触摸笔 + 平板模式开关设备 |
 | tuner | ✅ 完成 | GTK4 Python，与 ssc-bridge-tuner 同架构 |
 
-### 键盘部分阻塞
+### 键盘协议（Ghidra 已确认）
 
-键盘响应包的字节级格式正在逆向分析中。见：
-`/home/user/.claude/projects/-home-user-claude-ws-slpi-fix/memory/windows-re-handoff.md`
+协议字节级格式已通过 `InteractInfoWithMCU.dll` 的 Ghidra 反编译确认：
+- **CoreHidCommand**（FUN_180009a40）：5 条命令 case 表（Report/Target/Cmd 全部已知）
+- **GetKbdBattery**（FUN_180009bd0）：15 字段选择器，selector 0 = 2 字节 BE 电量
+- **GetPenBattery**：1 字节 ≤0x64 = 电量百分比
+- **分离检测**：被动 Report 0x09 + 主动 Cmd 0x09/0x31
+- **HID 包格式**：8 字节 header + 56 字节 payload（64 字节固定）
+
+当前阻塞：MCU 命令通过 Linux hidraw 发送后无响应，正在确认通信路径（跨接口路由 vs 独占接口）。
 
 ## 许可证
 

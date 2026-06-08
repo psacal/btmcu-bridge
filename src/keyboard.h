@@ -35,15 +35,16 @@ struct transport_ctx;
 
 /* ── Known commands ─────────────────────────────────────────────────── */
 
+/* ── Ghidra-confirmed command IDs (CoreHidCommand case table @ FUN_180009a40) ── */
 #define KB_CMD_MODULE_VERSION   0x00
 #define KB_CMD_SERIAL_NUMBER    0x01
 #define KB_CMD_HARDWARE_VERSION 0x02
-#define KB_CMD_FIRMWARE_VERSION 0x03
-#define KB_CMD_BATTERY          0x08
-#define KB_CMD_CHARGE_STATUS    0x09
-#define KB_CMD_DETACH_QUERY     0x09   /* active detach query */
-#define KB_CMD_CONN_STATUS      0x12
+#define KB_CMD_FIRMWARE_VERSION 0x01   /* Ghidra: QueryFirmwareInfo case 1 → Report=0x05 Target=0x02 Cmd=0x01 */
+#define KB_CMD_KBD_BATTERY      0x0C   /* Ghidra: CoreHidCommand case 12 → Report=0x05 Target=0x38 Cmd=0x0C */
+#define KB_CMD_PEN_BATTERY      0x0B   /* Ghidra: CoreHidCommand case 11 → Report=0x07 Target=0x08 Cmd=0x0B */
+#define KB_CMD_DETACH_QUERY     0x09   /* Ghidra: CoreHidCommand case 9  → Report=0x09 Target=0x00 Cmd=0x09 */
 #define KB_CMD_DETACH_STATUS    0x31
+#define KB_CMD_CONN_STATUS      0x12
 
 /* ── Response packet offsets (Ghidra-confirmed) ────────────────────── */
 
